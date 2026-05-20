@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老王，还钱！！！</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+  }
+
+  /* 背景钞票雨 */
+  .money-rain {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .money-bill {
+    position: absolute;
+    animation: moneyFall var(--dur) linear infinite;
+    animation-delay: var(--delay);
+    font-size: var(--size);
+    opacity: 0.7;
+  }
+  @keyframes moneyFall {
+    0% { top: -80px; transform: rotate(0deg) translateX(0); opacity: 0.8; }
+    50% { transform: rotate(var(--spin)) translateX(var(--drift)); opacity: 0.5; }
+    100% { top: 110%; transform: rotate(var(--spin2)) translateX(calc(var(--drift) * -1)); opacity: 0.2; }
+  }
+
+  /* 主容器 */
+  .container {
+    text-align: center;
+    z-index: 10;
+    position: relative;
+  }
+
+  /* 主标题 */
+  .title {
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 900;
+    color: #ff4757;
+    text-shadow: 0 0 40px rgba(255,71,87,0.6), 0 5px 0 #c0392b;
+    animation: shake 0.5s ease-in-out infinite;
+    margin-bottom: 10px;
+    letter-spacing: 6px;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px) rotate(-1deg); }
+    75% { transform: translateX(5px) rotate(1deg); }
+  }
+
+  .name {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(255,255,255,0.4);
+    animation: glow 1.5s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { text-shadow: 0 0 30px rgba(255,255,255,0.4); }
+    50% { text-shadow: 0 0 60px rgba(255,255,255,0.8), 0 0 100px rgba(255,71,87,0.6); }
+  }
+
+  /* 金额大字 */
+  .amount {
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900;
+    color: #feca57;
+    text-shadow: 0 0 50px rgba(254,202,87,0.7);
+    animation: pulse 1s ease-in-out infinite;
+    margin: 20px 0;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .amount small {
+    font-size: 0.5em;
+  }
+
+  /* 欠条 */
+  .iou {
+    background: linear-gradient(135deg, #f8f1e0, #f0e6c8);
+    color: #3d2b1f;
+    border: 4px solid #8b7355;
+    border-radius: 10px;
+    padding: 25px 35px;
+    max-width: 450px;
+    margin: 20px auto;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 0 30px rgba(139,115,85,0.2);
+    transform: rotate(-1deg);
+  }
+  .iou::before {
+    content: '欠 条';
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #c0392b;
+    color: #feca57;
+    padding: 4px 30px;
+    font-size: 1.3rem;
+    font-weight: 900;
+    border-radius: 4px;
+    letter-spacing: 4px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .iou p {
+    font-size: 1.1rem;
+    line-height: 2;
+    font-family: 'KaiTi', 'STKaiti', 'SimSun', serif;
+  }
+  .iou .debtor {
+    text-align: right;
+    margin-top: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+  .iou .debtor .signature {
+    font-size: 1.5rem;
+    color: #c0392b;
+    font-style: italic;
+  }
+  .red-seal {
+    position: absolute;
+    bottom: 20px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    border: 4px solid #c0392b;
+    border-radius: 50%;
+    color: #c0392b;
+    font-weight: 900;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-20deg);
+    opacity: 0.7;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* 跑马灯 */
+  .marquee {
+    background: #c0392b;
+    color: #feca57;
+    padding: 10px 0;
+    font-size: 1.2rem;
+    font-weight: bold;
+    letter-spacing: 3px;
+    overflow: hidden;
+    white-space: nowrap;
+    margin: 15px auto;
+    max-width: 600px;
+    border-radius: 6px;
+    box-shadow: 0 5px 20px rgba(192,57,43,0.5);
+  }
+  .marquee span {
+    display: inline-block;
+    animation: marquee 8s linear infinite;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-150%); }
+  }
+
+  /* 催债标语 */
+  .slogans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 25px;
+  }
+  .slogan {
+    background: rgba(255,71,87,0.15);
+    border: 2px solid rgba(255,71,87,0.3);
+    color: #ff6b81;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-weight: bold;
+    animation: sloganPop 2s ease-in-out infinite;
+    animation-delay: var(--i);
+  }
+  @keyframes sloganPop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* 按钮 */
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .btn {
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    letter-spacing: 3px;
+    transition: all 0.3s ease;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .btn:active {
+    transform: scale(0.93);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #ff4757, #c0392b);
+    box-shadow: 0 5px 25px rgba(255,71,87,0.5);
+    font-size: 1.3rem;
+  }
+  .btn-secondary {
+    background: linear-gradient(135deg, #636e72, #2d3436);
+    box-shadow: 0 5px 15px rgba(99,110,114,0.3);
+  }
+
+  /* 弹窗 */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .card {
+    background: #1a1a1a;
+    border: 2px solid #ff4757;
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    animation: cardPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes cardPop {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .card h2 {
+    font-size: 2rem;
+    color: #ff4757;
+    margin-bottom: 15px;
+  }
+  .card p {
+    color: #dfe6e9;
+    font-size: 1.1rem;
+    line-height: 2.2;
+  }
+  .close-btn {
+    position: absolute;
+    top: 15px; right: 20px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    font-size: 28px;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .close-btn:hover { color: white; }
+
+  /* 表单 */
+  .input-group {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .input-group input {
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    border: 2px solid #ff4757;
+    background: transparent;
+    color: #feca57;
+    text-align: center;
+    width: 200px;
+    outline: none;
+  }
+  .input-group input::placeholder {
+    color: rgba(255,255,255,0.3);
+  }
+  .input-group input:focus {
+    border-color: #feca57;
+    box-shadow: 0 0 20px rgba(254,202,87,0.3);
+  }
+
+  /* 响应式 */
+  @media (max-width: 480px) {
+    .btn { padding: 10px 20px; font-size: 0.9rem; }
+    .iou { padding: 15px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 钞票雨 -->
+<div class="money-rain" id="moneyRain"></div>
+
+<!-- 主内容 -->
+<div class="container">
+  <h1 class="title">老王</h1>
+  <h2 class="name">还 钱 ！！！</h2>
+
+  <div class="amount" id="displayAmount">
+    <small>¥</small>100,000
+  </div>
+
+  <!-- 跑马灯 -->
+  <div class="marquee">
+    <span>📢 老王你还钱啊！！别装死了！！微信不回电话不接！！欠债还钱天经地义！！</span>
+  </div>
+
+  <!-- 欠条 -->
+  <div class="iou">
+    <p>
+      今有 <strong>老王</strong> 向我借款<br>
+      人民币 <strong>壹拾万元整</strong>（¥100,000）<br>
+      约定还款日期：<strong>已逾期 365 天</strong><br>
+      利息：<strong>每天多加一碗牛肉面</strong><br>
+    </p>
+    <div class="debtor">
+      债务人：<span class="signature">老王（失联中）</span>
+    </div>
+    <div class="red-seal">已<br>欠<br>债</div>
+  </div>
+
+  <!-- 催债标语 -->
+  <div class="slogans">
+    <span class="slogan" style="--i:0s">🫵 别装死</span>
+    <span class="slogan" style="--i:0.3s">💰 还我血汗钱</span>
+    <span class="slogan" style="--i:0.6s">📞 接电话！</span>
+    <span class="slogan" style="--i:0.9s">😡 别逼我上门</span>
+    <span class="slogan" style="--i:1.2s">🍜 利息：每天一碗面</span>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="angryKnock()">🚪 上门催债</button>
+    <button class="btn btn-secondary" onclick="showInfo()">📋 老赖信息</button>
+  </div>
+</div>
+
+<!-- 上门催债弹窗 -->
+<div class="overlay" id="knockOverlay" onclick="closeKnock(event)">
+  <div class="card">
+    <button class="close-btn" onclick="document.getElementById('knockOverlay').classList.remove('show')">&times;</button>
+    <h2>🚪 咚咚咚！！！</h2>
+    <p>
+      <span style="font-size:3rem;">👊👊👊</span><br><br>
+      老王！！！开门！！！<br>
+      别躲在里面不出声！！！<br>
+      我知道你在家！！！<br>
+      <br>
+      你有本事借钱<br>
+      你有本事开门啊！！！<br>
+      <br>
+      <span style="font-size:2rem;">😤😤😤</span>
+    </p>
+  </div>
+</div>
+
+<!-- 老赖信息弹窗 -->
+<div class="overlay" id="infoOverlay" onclick="closeInfo(event)">
+  <div class="card">
+    <button class="close-btn" onclick="document.getElementById('infoOverlay').classList.remove('show')">&times;</button>
+    <h2>📋 老赖：老王</h2>
+    <p>
+      状态：<span style="color:#ff4757;">失联</span><br>
+      最后出现：昨天在楼下吃面<br>
+      欠款金额：¥100,000<br>
+      逾期天数：365+<br>
+      微信：已拉黑你<br>
+      电话：已关机<br>
+      地址：你去他家门口蹲着<br>
+      <br>
+      <span style="font-size:2rem;">🏃‍♂️💨 此人已跑路</span>
+    </p>
+  </div>
+</div>
+
+<script>
+  // 钞票雨
+  const moneyRain = document.getElementById('moneyRain');
+  const bills = ['💵', '💴', '💶', '💷', '💰', '🪙', '💸', '💲'];
+  for (let i = 0; i < 30; i++) {
+    const bill = document.createElement('div');
+    bill.className = 'money-bill';
+    bill.textContent = bills[Math.floor(Math.random() * bills.length)];
+    bill.style.left = Math.random() * 95 + '%';
+    bill.style.setProperty('--dur', (Math.random() * 4 + 5) + 's');
+    bill.style.setProperty('--delay', Math.random() * 5 + 's');
+    bill.style.setProperty('--size', (Math.random() * 30 + 20) + 'px');
+    bill.style.setProperty('--drift', (Math.random() * 150 - 75) + 'px');
+    bill.style.setProperty('--spin', (Math.random() * 360) + 'deg');
+    bill.style.setProperty('--spin2', (Math.random() * 720) + 'deg');
+    moneyRain.appendChild(bill);
+  }
+
+  // 上门催债 - 震动屏幕
+  function angryKnock() {
+    document.getElementById('knockOverlay').classList.add('show');
+
+    // 屏幕震动效果
+    const body = document.body;
+    let shakes = 0;
+    const maxShakes = 20;
+    const interval = setInterval(() => {
+      const x = (Math.random() * 10 - 5);
+      const y = (Math.random() * 10 - 5);
+      body.style.transform = `translate(${x}px, ${y}px)`;
+      shakes++;
+      if (shakes >= maxShakes) {
+        clearInterval(interval);
+        body.style.transform = '';
+      }
+    }, 50);
+  }
+
+  function closeKnock(e) {
+    if (e.target === e.currentTarget) {
+      document.getElementById('knockOverlay').classList.remove('show');
+    }
+  }
+
+  function showInfo() {
+    document.getElementById('infoOverlay').classList.add('show');
+  }
+
+  function closeInfo(e) {
+    if (e.target === e.currentTarget) {
+      document.getElementById('infoOverlay').classList.remove('show');
+    }
+  }
+
+  // 按空格键催债
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      angryKnock();
+    }
+  });
+</script>
+</body>
+</html>
